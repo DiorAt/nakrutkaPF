@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: profile-manager-service
+  namespace: priliv
+  labels:
+    app: profile-manager
+    service: profile-manager
+spec:
+  selector:
+    app: profile-manager
+  ports:
+    - name: http
+      port: 3008
+      targetPort: 3008
+      protocol: TCP
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile-manager
+  namespace: priliv
+  labels:
+    app: profile-manager
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: profile-manager
+  template:
+    metadata:
+      labels:
+        app: profile-manager
+    spec:
+      containers:
+      - name: profile-manager
+        image: priliv/profile-manager:latest
+        ports:
+        - containerPort: 3008
+          name: http
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: priliv-config
+              key: NODE_ENV
+        - name: PORT
+          value: "3008"
+        - name: DB_HOST
+          value: "postgres-service"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_USERNAME
+          value: "priliv"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: priliv-secrets
+              key: POSTGRES_PASSWORD
+        - name: DB_DATABASE
+          value: "priliv"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health/live
+            port: 3008
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health/ready
+            port: 3008
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL

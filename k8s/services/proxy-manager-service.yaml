@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-manager-service
+  namespace: priliv
+  labels:
+    app: proxy-manager
+    service: proxy-manager
+spec:
+  selector:
+    app: proxy-manager
+  ports:
+    - name: http
+      port: 3007
+      targetPort: 3007
+      protocol: TCP
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proxy-manager
+  namespace: priliv
+  labels:
+    app: proxy-manager
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: proxy-manager
+  template:
+    metadata:
+      labels:
+        app: proxy-manager
+    spec:
+      containers:
+      - name: proxy-manager
+        image: priliv/proxy-manager:latest
+        ports:
+        - containerPort: 3007
+          name: http
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: priliv-config
+              key: NODE_ENV
+        - name: PORT
+          value: "3007"
+        - name: DB_HOST
+          value: "postgres-service"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_USERNAME
+          value: "priliv"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: priliv-secrets
+              key: POSTGRES_PASSWORD
+        - name: DB_DATABASE
+          value: "priliv"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health/live
+            port: 3007
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health/ready
+            port: 3007
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL

@@ -1,0 +1,171 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: worker-service
+  namespace: priliv
+  labels:
+    app: worker
+    service: worker
+spec:
+  selector:
+    app: worker
+  ports:
+    - name: http
+      port: 3004
+      targetPort: 3004
+      protocol: TCP
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: priliv
+  labels:
+    app: worker
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+      - name: worker
+        image: priliv/worker:latest
+        ports:
+        - containerPort: 3004
+          name: http
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: priliv-config
+              key: NODE_ENV
+        - name: PORT
+          value: "3004"
+        - name: API_URL
+          valueFrom:
+            configMapKeyRef:
+              name: priliv-config
+              key: API_URL
+        - name: REDIS_HOST
+          value: "redis-service"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: priliv-secrets
+              key: REDIS_PASSWORD
+        - name: WORKER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: priliv-secrets
+              key: WORKER_API_KEY
+        - name: MAX_CONCURRENT_SESSIONS
+          valueFrom:
+            configMapKeyRef:
+              name: priliv-config
+              key: MAX_CONCURRENT_SESSIONS
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health/live
+            port: 3004
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health/ready
+            port: 3004
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: screenshots
+          mountPath: /app/screenshots
+        - name: videos
+          mountPath: /app/videos
+        - name: har
+          mountPath: /app/har
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: screenshots
+        persistentVolumeClaim:
+          claimName: screenshots-pvc
+      - name: videos
+        persistentVolumeClaim:
+          claimName: videos-pvc
+      - name: har
+        persistentVolumeClaim:
+          claimName: har-pvc
+      - name: logs
+        persistentVolumeClaim:
+          claimName: logs-pvc
+---
+# Persistent Volume Claims для хранения данных
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: screenshots-pvc
+  namespace: priliv
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: videos-pvc
+  namespace: priliv
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: har-pvc
+  namespace: priliv
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: logs-pvc
+  namespace: priliv
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi
