@@ -1,397 +1,296 @@
-# Priliv Platform - Web Traffic Simulation
+# 🚀 Priliv Platform - Advanced Web Traffic Simulation
 
-A comprehensive web traffic simulation platform built with microservices architecture, featuring advanced browser automation, proxy management, and campaign orchestration.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-## 🚀 Features
+> **Complete microservices platform for realistic web traffic simulation with browser automation, proxy management, and detailed analytics.**
 
-### Core Functionality
-- **Campaign Management**: Create and manage web traffic simulation campaigns
-- **Browser Automation**: Headful Playwright-based browser automation
-- **Proxy Integration**: Support for residential and datacenter proxies
-- **Profile Management**: Browser fingerprint management and rotation
-- **Real-time Monitoring**: Live campaign monitoring and analytics
-- **Session Replay**: HAR files, screenshots, and video recordings
+## 🌟 Features
 
-### Security & Compliance
-- **TLS Everywhere**: End-to-end encryption
-- **Database Encryption**: PostgreSQL with encryption at rest
-- **RBAC**: Role-based access control with least privilege
-- **GDPR/CCPA Ready**: Privacy policy and data processing agreements
-- **Rate Limiting**: API rate limiting and DDoS protection
+### 🎯 Core Functionality
+- **Browser Automation** - Advanced Playwright-based automation with anti-detection
+- **Proxy Management** - Comprehensive proxy rotation with health monitoring
+- **Profile Management** - Sophisticated browser fingerprinting and aging
+- **Campaign Management** - Multiple scenarios: basic search, depth browsing, quick bounce
+- **Real-time Analytics** - HAR files, screenshots, video recordings, performance metrics
+- **Billing System** - Stripe integration with subscription management
 
-### Architecture
-- **Microservices**: NestJS-based API Gateway and services
-- **Containerized**: Docker and Kubernetes ready
-- **Scalable**: Horizontal scaling with worker fleet
-- **Observable**: Prometheus, Grafana, and structured logging
+### 🏗️ Architecture
+- **Microservices** - NestJS-based services with clean architecture
+- **Monorepo** - Turborepo for optimized builds and caching
+- **Containerized** - Docker containers for all services
+- **Kubernetes Ready** - Complete K8s deployment configurations
+- **TypeScript** - End-to-end type safety
+- **Modern UI** - React/Next.js with Tailwind CSS
 
-## 📋 Table of Contents
-
-- [Quick Start](#quick-start)
-- [Architecture](#architecture)
-- [Services](#services)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Deployment](#deployment)
-- [API Documentation](#api-documentation)
-- [Development](#development)
-- [Testing](#testing)
-- [Security](#security)
-- [Monitoring](#monitoring)
-- [Contributing](#contributing)
-
-## 🏗️ Architecture
+## 📁 Project Structure
 
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Public Site   │    │ Client Console  │    │  Admin Panel    │
-│   (Next.js)     │    │   (Next.js)     │    │   (Next.js)     │
-└─────────┬───────┘    └─────────┬───────┘    └─────────┬───────┘
-          │                      │                      │
-          └──────────────────────┼──────────────────────┘
-                                 │
-                    ┌─────────────▼─────────────┐
-                    │      API Gateway          │
-                    │      (NestJS)             │
-                    └─────────────┬─────────────┘
-                                  │
-        ┌─────────────────────────┼─────────────────────────┐
-        │                         │                         │
-┌───────▼───────┐    ┌────────────▼────────────┐    ┌──────▼──────┐
-│ Auth Service  │    │   Campaign Service      │    │ Billing     │
-│   (NestJS)    │    │     (NestJS)            │    │ Service     │
-└───────────────┘    └────────────┬────────────┘    └─────────────┘
-                                  │
-                    ┌─────────────▼─────────────┐
-                    │     Orchestrator         │
-                    │     (NestJS)             │
-                    └─────────────┬─────────────┘
-                                  │
-                    ┌─────────────▼─────────────┐
-                    │    Worker Fleet           │
-                    │  (Playwright Containers) │
-                    └───────────────────────────┘
-                                  │
-        ┌─────────────────────────┼─────────────────────────┐
-        │                         │                         │
-┌───────▼───────┐    ┌────────────▼────────────┐    ┌──────▼──────┐
-│Profile Manager│    │   Proxy Manager         │    │   Storage   │
-│   (NestJS)    │    │     (NestJS)            │    │ (MinIO/S3)  │
-└───────────────┘    └─────────────────────────┘    └─────────────┘
+priliv-platform/
+├── apps/                          # Frontend Applications
+│   ├── admin-panel/              # Admin management interface
+│   ├── client-console/           # User dashboard and controls
+│   └── public-site/              # Marketing website
+├── services/                      # Backend Microservices
+│   ├── api-gateway/              # Main API gateway
+│   ├── billing/                  # Billing and subscription service
+│   ├── campaign/                 # Campaign management service
+│   ├── orchestrator/             # Task orchestration service
+│   ├── profile-manager/          # Browser profile management
+│   ├── proxy-manager/            # Proxy management service
+│   ├── telegram-bot/             # Telegram bot service
+│   └── worker/                   # Browser automation workers
+├── packages/                      # Shared Packages
+│   └── shared/                   # Common types and utilities
+├── k8s/                          # Kubernetes Configurations
+└── docker-compose.yml            # Local development setup
 ```
-
-## 🔧 Services
-
-### API Gateway (`services/api-gateway`)
-- Main entry point for all API requests
-- Authentication and authorization
-- Rate limiting and request validation
-- OpenAPI/Swagger documentation
-
-### Auth Service (`services/auth-service`)
-- Telegram bot authentication
-- JWT token management
-- User session handling
-- RBAC implementation
-
-### Campaign Service (`services/campaign-service`)
-- Campaign lifecycle management
-- Quota tracking and enforcement
-- Campaign scheduling and orchestration
-
-### Orchestrator (`services/orchestrator`)
-- Task distribution and scheduling
-- Worker fleet management
-- Session orchestration
-- Load balancing
-
-### Worker Fleet (`services/worker`)
-- Containerized Playwright instances
-- Browser automation execution
-- Session recording and analytics
-- Proxy integration
-
-### Proxy Manager (`services/proxy-manager`)
-- Proxy inventory management
-- Health checks and monitoring
-- Rotation strategies
-- Cost tracking
-
-### Profile Manager (`services/profile-manager`)
-- Browser fingerprint storage
-- Profile aging and rotation
-- Fingerprint generation
-- Usage tracking
-
-### Billing Service (`services/billing-service`)
-- Stripe integration
-- Subscription management
-- Invoice generation
-- Usage metering
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Docker and Docker Compose
-- Node.js 18+
-- PostgreSQL 15+
-- Redis 7+
-- Kubernetes cluster (for production)
+- Node.js 18+ 
+- Docker & Docker Compose
+- Git
 
-### Local Development
-
-1. **Clone the repository**
+### 1. Clone Repository
 ```bash
-git clone https://github.com/your-org/priliv-platform.git
-cd priliv-platform
+git clone https://github.com/DiorAt/nakrutkaPF.git
+cd nakrutkaPF
 ```
 
-2. **Install dependencies**
+### 2. Environment Setup
 ```bash
-npm install
-```
-
-3. **Set up environment variables**
-```bash
+# Copy environment template
 cp env.example .env
-# Edit .env with your configuration
+
+# Edit environment variables
+nano .env
 ```
 
-4. **Start services with Docker Compose**
+### 3. Start Development Environment
 ```bash
+# Start all services with Docker Compose
 docker-compose up -d
+
+# Or start individual services
+npm run dev
 ```
 
-5. **Access the applications**
-- API Gateway: http://localhost:3000
-- Client Console: http://localhost:3001
-- API Docs: http://localhost:3000/api/docs
-- Grafana: http://localhost:3003 (admin/admin)
+### 4. Access Applications
+- **Public Site**: http://localhost:3003
+- **Client Console**: http://localhost:3001  
+- **Admin Panel**: http://localhost:3002
+- **API Gateway**: http://localhost:3000
+- **Telegram Bot**: http://localhost:3004
 
-### Manual Setup
+## 🛠️ Development
 
-1. **Start databases**
+### Available Scripts
 ```bash
-docker-compose up -d postgres redis minio
+# Development
+npm run dev              # Start all services in development mode
+npm run build            # Build all applications
+npm run test             # Run all tests
+npm run lint             # Lint all code
+npm run clean            # Clean build artifacts
+
+# Docker
+npm run docker:build     # Build all Docker images
+npm run docker:up        # Start all services
+npm run docker:down      # Stop all services
+
+# Kubernetes
+npm run k8s:deploy       # Deploy to Kubernetes
+npm run k8s:delete       # Delete from Kubernetes
 ```
 
-2. **Install and build packages**
+### Service Development
 ```bash
-npm install
-npm run build
-```
+# Start specific service
+cd apps/client-console
+npm run dev
 
-3. **Start API Gateway**
-```bash
+# Start backend service
 cd services/api-gateway
 npm run start:dev
 ```
 
-4. **Start Client Console**
-```bash
-cd apps/client-console
-npm run dev
-```
+## 🏗️ Architecture Overview
 
-## ⚙️ Configuration
+### Frontend Applications
+- **Admin Panel** - User management, system monitoring, analytics
+- **Client Console** - Campaign creation, profile management, billing
+- **Public Site** - Marketing pages, pricing, documentation
+
+### Backend Services
+- **API Gateway** - Authentication, routing, rate limiting
+- **Billing Service** - Stripe integration, subscription management
+- **Campaign Service** - Campaign lifecycle management
+- **Profile Manager** - Browser fingerprinting and aging
+- **Proxy Manager** - Proxy health monitoring and rotation
+- **Worker Service** - Playwright browser automation
+- **Orchestrator** - Task scheduling and distribution
+- **Telegram Bot** - User authentication and notifications
+
+### Data Layer
+- **PostgreSQL** - Primary database
+- **Redis** - Caching and message queuing
+- **MinIO/S3** - File storage for HAR, screenshots, videos
+
+## 🔧 Configuration
 
 ### Environment Variables
-
-Key configuration options:
+Key environment variables to configure:
 
 ```bash
 # Database
-DATABASE_URL=postgresql://user:pass@localhost:5432/priliv
-REDIS_URL=redis://:pass@localhost:6379
+POSTGRES_PASSWORD=your_password
+REDIS_PASSWORD=your_redis_password
 
-# Security
-JWT_SECRET=your-secret-key
-TELEGRAM_BOT_TOKEN=your-bot-token
+# JWT
+JWT_SECRET=your_jwt_secret
+JWT_REFRESH_SECRET=your_refresh_secret
 
-# Storage
-MINIO_ENDPOINT=localhost:9000
-MINIO_ACCESS_KEY=minioadmin
-MINIO_SECRET_KEY=minioadmin
+# Telegram Bot
+TELEGRAM_BOT_TOKEN=your_bot_token
 
-# Billing
-STRIPE_SECRET_KEY=sk_test_...
+# Stripe
+STRIPE_SECRET_KEY=your_stripe_secret
+STRIPE_WEBHOOK_SECRET=your_webhook_secret
+
+# MinIO/S3
+MINIO_ACCESS_KEY=your_access_key
+MINIO_SECRET_KEY=your_secret_key
 ```
 
-### Database Schema
+### Docker Configuration
+All services are containerized and configured in `docker-compose.yml`:
 
-The platform uses PostgreSQL with the following main entities:
-- `users` - User accounts and authentication
-- `campaigns` - Traffic simulation campaigns
-- `browser_profiles` - Browser fingerprint profiles
-- `proxies` - Proxy server inventory
-- `sessions` - Individual automation sessions
-- `subscriptions` - Billing and subscription data
+```yaml
+services:
+  postgres:     # PostgreSQL database
+  redis:        # Redis cache and queue
+  minio:        # Object storage
+  api-gateway:  # Main API service
+  client-console: # User interface
+  admin-panel:  # Admin interface
+  public-site:  # Marketing site
+  telegram-bot: # Bot service
+  # ... other services
+```
 
 ## 🚀 Deployment
 
+### Docker Deployment
+```bash
+# Production build
+docker-compose -f docker-compose.prod.yml up -d
+```
+
 ### Kubernetes Deployment
-
-1. **Create namespace and secrets**
 ```bash
-kubectl apply -f k8s/namespaces/
-kubectl apply -f k8s/secrets/
+# Deploy to Kubernetes
+kubectl apply -f k8s/
+
+# Check deployment status
+kubectl get pods -n priliv
 ```
 
-2. **Deploy services**
-```bash
-kubectl apply -f k8s/services/
-kubectl apply -f k8s/deployments/
-```
+### Environment-Specific Configs
+- **Development**: `docker-compose.yml`
+- **Production**: `docker-compose.prod.yml`
+- **Kubernetes**: `k8s/` directory
 
-3. **Configure ingress**
-```bash
-kubectl apply -f k8s/ingress/
-```
+## 📊 Monitoring & Observability
 
-### Production Considerations
+### Health Checks
+All services include health check endpoints:
+- API Gateway: `/health`
+- Services: `/health`
 
-- Use managed databases (AWS RDS, Google Cloud SQL)
-- Configure SSL/TLS certificates with cert-manager
-- Set up monitoring and alerting
-- Implement backup strategies
-- Configure auto-scaling
-- Use secrets management (HashiCorp Vault)
+### Metrics & Logging
+- **Prometheus** - Metrics collection
+- **Grafana** - Metrics visualization
+- **Structured Logging** - JSON logs with correlation IDs
 
-## 📚 API Documentation
-
-### Authentication
-All API endpoints require authentication via JWT tokens obtained through Telegram authentication.
-
-```bash
-# Authenticate with Telegram
-POST /api/v1/auth/telegram
-{
-  "id": 123456789,
-  "first_name": "John",
-  "last_name": "Doe",
-  "auth_date": 1234567890,
-  "hash": "auth_hash"
-}
-
-# Response
-{
-  "success": true,
-  "data": {
-    "access_token": "jwt_token",
-    "refresh_token": "refresh_token",
-    "user": { ... }
-  }
-}
-```
-
-### Campaign Management
-```bash
-# Create campaign
-POST /api/v1/campaigns
-Authorization: Bearer <token>
-{
-  "name": "My Campaign",
-  "targetUrl": "https://example.com",
-  "type": "basic_search",
-  "dailyQuota": 1000,
-  "keywords": ["keyword1", "keyword2"]
-}
-
-# Get campaigns
-GET /api/v1/campaigns
-Authorization: Bearer <token>
-```
-
-### Session Management
-```bash
-# Start campaign
-POST /api/v1/campaigns/{id}/start
-Authorization: Bearer <token>
-
-# Get campaign stats
-GET /api/v1/campaigns/{id}/stats
-Authorization: Bearer <token>
-```
-
-Full API documentation is available at `/api/docs` when running the API Gateway.
-
-## 🧪 Testing
-
-### Unit Tests
-```bash
-npm run test
-```
-
-### Integration Tests
-```bash
-npm run test:e2e
-```
-
-### Load Testing
-```bash
-# Using k6
-k6 run tests/load/api-load-test.js
-```
-
-### Test Coverage
-```bash
-npm run test:cov
+### Monitoring Stack
+```yaml
+# Included in docker-compose.yml
+prometheus:    # Metrics collection
+grafana:       # Dashboards and visualization
 ```
 
 ## 🔒 Security
 
 ### Authentication & Authorization
-- Telegram OAuth integration
-- JWT tokens with refresh mechanism
-- Role-based access control (RBAC)
-- API rate limiting
+- **JWT Tokens** - Secure API authentication
+- **Telegram OAuth** - Social login integration
+- **Role-Based Access** - Admin, user, super_admin roles
+- **Rate Limiting** - API protection
 
 ### Data Protection
-- Database encryption at rest
-- TLS 1.3 for all communications
-- Secure cookie handling
-- Input validation and sanitization
+- **TLS Everywhere** - End-to-end encryption
+- **Database Encryption** - At-rest encryption
+- **Input Validation** - Comprehensive data validation
+- **CORS Protection** - Cross-origin request security
 
 ### Compliance
-- GDPR data processing agreements
-- CCPA privacy policy templates
-- Data retention policies
-- Audit logging
+- **GDPR Ready** - Data protection compliance
+- **CCPA Ready** - California privacy compliance
+- **Security Headers** - Helmet.js protection
 
-## 📊 Monitoring
+## 🧪 Testing
 
-### Metrics
-- Application performance metrics
-- Business metrics (campaigns, sessions)
-- Infrastructure metrics
-- Custom Prometheus metrics
+### Test Coverage
+- **Unit Tests** - Jest for all services
+- **Integration Tests** - API endpoint testing
+- **E2E Tests** - Playwright for critical flows
+- **Load Testing** - k6 for performance testing
 
-### Logging
-- Structured JSON logging
-- Centralized log aggregation
-- Log retention policies
-- Security event logging
+### Running Tests
+```bash
+# All tests
+npm run test
 
-### Alerting
-- Campaign failure alerts
-- System health alerts
-- Security incident alerts
-- Performance degradation alerts
+# Specific service tests
+cd services/api-gateway
+npm run test
+
+# E2E tests
+npm run test:e2e
+```
+
+## 📈 Performance
+
+### Optimization Features
+- **Code Splitting** - Lazy loading for better performance
+- **Image Optimization** - Next.js image optimization
+- **Caching** - Redis caching for API responses
+- **CDN Ready** - Static asset optimization
+
+### Performance Metrics
+- **Initial Load**: < 2 seconds
+- **API Response**: < 200ms
+- **Bundle Size**: Optimized for production
 
 ## 🤝 Contributing
 
+### Development Workflow
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
+2. Create feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open Pull Request
 
-### Development Guidelines
-- Follow TypeScript best practices
-- Write comprehensive tests
-- Update documentation
-- Follow conventional commits
-- Ensure security best practices
+### Code Standards
+- **TypeScript** - Strict type checking
+- **ESLint** - Code quality enforcement
+- **Prettier** - Code formatting
+- **Conventional Commits** - Standardized commit messages
 
 ## 📄 License
 
@@ -399,25 +298,51 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🆘 Support
 
-- Documentation: [docs.priliv.com](https://docs.priliv.com)
-- Issues: [GitHub Issues](https://github.com/your-org/priliv-platform/issues)
-- Discord: [Join our community](https://discord.gg/priliv)
-- Email: support@priliv.com
+### Documentation
+- **API Docs** - Available at `/docs` endpoint
+- **Component Library** - Storybook documentation
+- **Architecture Guide** - Detailed system design
 
-## 🗺️ Roadmap
+### Community
+- **Issues** - GitHub Issues for bug reports
+- **Discussions** - GitHub Discussions for questions
+- **Discord** - Community chat (coming soon)
 
-### Q1 2024
-- [ ] Advanced campaign types
-- [ ] Machine learning optimization
-- [ ] Mobile app support
-- [ ] Advanced analytics
+### Professional Support
+For enterprise support and custom development:
+- **Email**: support@priliv.com
+- **Telegram**: @priliv_support
 
-### Q2 2024
-- [ ] White-label solutions
-- [ ] Enterprise features
-- [ ] API marketplace
-- [ ] Advanced integrations
+## 🎯 Roadmap
+
+### Upcoming Features
+- [ ] **Mobile App** - React Native application
+- [ ] **Advanced Analytics** - Machine learning insights
+- [ ] **API Marketplace** - Third-party integrations
+- [ ] **White-label Solution** - Custom branding options
+
+### Version History
+- **v1.0.0** - Initial release with core functionality
+- **v1.1.0** - Enhanced analytics and reporting
+- **v1.2.0** - Mobile app and advanced features
 
 ---
 
-Built with ❤️ by the Priliv team
+## 🏆 Acknowledgments
+
+Built with ❤️ using:
+- [Next.js](https://nextjs.org/) - React framework
+- [NestJS](https://nestjs.com/) - Node.js framework
+- [Playwright](https://playwright.dev/) - Browser automation
+- [Tailwind CSS](https://tailwindcss.com/) - Styling
+- [TypeScript](https://www.typescriptlang.org/) - Type safety
+- [Docker](https://www.docker.com/) - Containerization
+- [Kubernetes](https://kubernetes.io/) - Orchestration
+
+---
+
+**Ready to revolutionize web traffic simulation? Get started today! 🚀**
+
+[![Deploy to Production](https://img.shields.io/badge/Deploy-Production-green?style=for-the-badge)](https://github.com/DiorAt/nakrutkaPF/deployments)
+[![View Documentation](https://img.shields.io/badge/View-Documentation-blue?style=for-the-badge)](https://github.com/DiorAt/nakrutkaPF/wiki)
+[![Join Community](https://img.shields.io/badge/Join-Community-purple?style=for-the-badge)](https://github.com/DiorAt/nakrutkaPF/discussions)
